@@ -1,0 +1,72 @@
+# ===============================
+# Build & CMake files
+# ===============================
+build/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cmake.user
+
+# Visual Studio / MSVC
+.vs/
+*.sln
+*.vcxproj*
+*.pdb
+*.ilk
+*.obj
+*.tlog
+*.log
+*.idb
+*.exe
+*.dll
+*.lib
+
+# ===============================
+# vcpkg
+# ===============================
+vcpkg_installed/
+vcpkg/
+# (ignore if vcpkg is cloned inside project)
+
+# ===============================
+# Crow / C++ artifacts
+# ===============================
+*.o
+*.a
+*.so
+*.dSYM
+
+# ===============================
+# Environment & Secrets
+# ===============================
+.env
+.env.*
+config/local.env
+config/*.secret
+*.key
+
+# ===============================
+# OS-specific
+# ===============================
+.DS_Store
+Thumbs.db
+
+# ===============================
+# Editor / IDE
+# ===============================
+.vscode/
+.idea/
+*.swp
+
+# ===============================
+# Logs
+# ===============================
+logs/
+*.log
+
+# ===============================
+# Database dumps
+# ===============================
+*.sql
+*.dump
