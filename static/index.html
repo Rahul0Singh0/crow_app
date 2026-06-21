@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A minimalist, high-performance user directory for Crow web framework. Clean, responsive, and flat layout in light theme.">
+    <title>Directory — Crow App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #ffffff;
+            --surface: #fafafa;
+            --border: #e5e5e5;
+            --border-hover: #a3a3a3;
+            --text-primary: #000000;
+            --text-secondary: #525252;
+            --text-muted: #737373;
+            --primary: #000000;
+            --primary-text: #ffffff;
+            --danger: #dc2626;
+            --danger-bg: rgba(220, 38, 38, 0.08);
+            --success: #16a34a;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        header {
+            border-bottom: 1px solid var(--border);
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1000px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-logo {
+            width: 12px;
+            height: 12px;
+            background-color: var(--primary);
+            border-radius: 2px;
+        }
+
+        .brand-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--success);
+            border-radius: 50%;
+        }
+
+        main {
+            flex: 1;
+            max-width: 1000px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            main {
+                grid-template-columns: 1fr;
+                padding: 2rem 1.25rem;
+                gap: 2rem;
+            }
+            header {
+                padding: 1rem 1.25rem;
+            }
+        }
+
+        .section-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+        }
+
+        /* Form Controls */
+        .form-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            background-color: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.6rem 0.8rem;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            font-family: var(--font-sans);
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        .form-input:focus {
+            border-color: var(--border-hover);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            background-color: var(--primary);
+            color: var(--primary-text);
+            border: 1px solid var(--primary);
+            padding: 0.6rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+            font-family: var(--font-sans);
+        }
+
+        .btn:hover {
+            background-color: #262626;
+            border-color: #262626;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--surface);
+            border-color: var(--border-hover);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid rgba(220, 38, 38, 0.2);
+        }
+
+        .btn-danger:hover {
+            background-color: rgba(220, 38, 38, 0.15);
+        }
+
+        /* User List / Table */
+        .list-container {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background-color: var(--surface);
+            overflow: hidden;
+        }
+
+        .user-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            transition: background-color 0.1s ease;
+        }
+
+        .user-row:last-child {
+            border-bottom: none;
+        }
+
+        .user-row:hover {
+            background-color: rgba(0, 0, 0, 0.01);
+        }
+
+        .user-details {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-id {
+            font-size: 0.75rem;
+            font-family: monospace;
+            color: var(--text-muted);
+            background-color: var(--bg);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+        }
+
+        .user-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .actions-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-link {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            transition: all 0.15s ease;
+            font-family: var(--font-sans);
+        }
+
+        .action-link:hover {
+            color: var(--text-primary);
+            background-color: var(--border);
+        }
+
+        .action-link.delete:hover {
+            color: var(--danger);
+            background-color: var(--danger-bg);
+        }
+
+        /* Empty / Loading State */
+        .empty-state {
+            padding: 3.5rem 2rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        /* Minimal Toast Container */
+        #toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-width: 320px;
+            width: 100%;
+        }
+
+        .toast {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transform: translateY(1rem);
+            opacity: 0;
+            transition: all 0.2s ease;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            border-left: 3px solid var(--danger);
+        }
+
+        .toast.success {
+            border-left: 3px solid var(--success);
+        }
+
+        /* Minimal Edit Modal */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .modal-backdrop.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background-color: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            max-width: 400px;
+            width: 90%;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+        }
+
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 1.5rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: auto;
+        }
+
+        footer a {
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <div class="brand-logo"></div>
+            <span class="brand-title">Crow Registry</span>
+        </div>
+        <div class="status-indicator">
+            <span class="status-dot"></span>
+            <span>Online</span>
+        </div>
+    </header>
+
+    <main>
+        <section>
+            <div class="section-header">
+                <h2 class="section-title">New Entry</h2>
+            </div>
+            <div class="form-card">
+                <form id="add-form" onsubmit="handleFormSubmit(event)">
+                    <div class="form-group">
+                        <label for="name" class="form-label">Full Name</label>
+                        <input type="text" id="name" class="form-input" placeholder="e.g. John Doe" required autocomplete="off">
+                    </div>
+                    <button type="submit" class="btn" id="add-btn">Add User</button>
+                </form>
+            </div>
+        </section>
+
+        <section>
+            <div class="section-header">
+                <h2 class="section-title">Database Records</h2>
+            </div>
+            <div class="list-container">
+                <div id="users-container">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal-backdrop" id="edit-modal">
+        <div class="modal-content">
+            <div class="modal-header">Edit Record</div>
+            <form id="edit-form" onsubmit="handleEditSubmit(event)">
+                <input type="hidden" id="edit-id">
+                <div class="form-group">
+                    <label for="edit-name" class="form-label">Full Name</label>
+                    <input type="text" id="edit-name" class="form-input" required autocomplete="off">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="btn" id="edit-btn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <footer>
+        Crow C++ App
+    </footer>
+
+    <script>
+        const API_URL = '/users';
+        const container = document.getElementById('users-container');
+        const nameInput = document.getElementById('name');
+        const addBtn = document.getElementById('add-btn');
+
+        const editModal = document.getElementById('edit-modal');
+        const editId = document.getElementById('edit-id');
+        const editName = document.getElementById('edit-name');
+        const editBtn = document.getElementById('edit-btn');
+
+        document.addEventListener('DOMContentLoaded', loadRecords);
+
+        function showToast(message, type = 'success') {
+            const toastContainer = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            toastContainer.appendChild(toast);
+            
+            setTimeout(() => toast.classList.add('show'), 50);
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 250);
+            }, 3000);
+        }
+
+        async function loadRecords() {
+            container.innerHTML = `<div class="empty-state">Fetching database records...</div>`;
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error('Could not load records');
+                const users = await response.json();
+                renderRecords(users);
+            } catch (error) {
+                console.error(error);
+                showToast(error.message, 'error');
+                container.innerHTML = `<div class="empty-state" style="color: var(--danger)">Connection to database failed.</div>`;
+            }
+        }
+
+        function renderRecords(users) {
+            if (users.length === 0) {
+                container.innerHTML = `<div class="empty-state">No records found.</div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            users.sort((a, b) => a.id - b.id);
+
+            users.forEach(user => {
+                const row = document.createElement('div');
+                row.className = 'user-row';
+                row.innerHTML = `
+                    <div class="user-details">
+                        <span class="user-id">#${user.id}</span>
+                        <span class="user-name">${escapeHtml(user.name)}</span>
+                    </div>
+                    <div class="actions-group">
+                        <button type="button" class="action-link" onclick="openEditModal(${user.id}, '${escapeQuote(user.name)}')">Edit</button>
+                        <button type="button" class="action-link delete" onclick="deleteRecord(${user.id})">Delete</button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+            const name = nameInput.value.trim();
+            if (!name) return;
+
+            addBtn.disabled = true;
+            addBtn.textContent = 'Adding...';
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+                if (!response.ok) throw new Error('Could not add record');
+                nameInput.value = '';
+                showToast('Record added successfully.');
+                await loadRecords();
+            } catch (error) {
+                console.error(error);
+                showToast(error.message, 'error');
+            } finally {
+                addBtn.disabled = false;
+                addBtn.textContent = 'Add User';
+            }
+        }
+
+        function openEditModal(id, name) {
+            editId.value = id;
+            editName.value = name;
+            editModal.classList.add('show');
+            editName.focus();
+        }
+
+        function closeEditModal() {
+            editModal.classList.remove('show');
+        }
+
+        async function handleEditSubmit(event) {
+            event.preventDefault();
+            const id = editId.value;
+            const name = editName.value.trim();
+            if (!id || !name) return;
+
+            editBtn.disabled = true;
+            editBtn.textContent = 'Saving...';
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+                if (!response.ok) throw new Error('Could not update record');
+                closeEditModal();
+                showToast('Record updated successfully.');
+                await loadRecords();
+            } catch (error) {
+                console.error(error);
+                showToast(error.message, 'error');
+            } finally {
+                editBtn.disabled = false;
+                editBtn.textContent = 'Save';
+            }
+        }
+
+        async function deleteRecord(id) {
+            if (!confirm('Are you sure you want to delete this record?')) return;
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+                if (!response.ok) throw new Error('Could not delete record');
+                showToast('Record deleted successfully.');
+                await loadRecords();
+            } catch (error) {
+                console.error(error);
+                showToast(error.message, 'error');
+            }
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function escapeQuote(str) {
+            return str.replace(/'/g, "\\'");
+        }
+    </script>
+</body>
+</html>
